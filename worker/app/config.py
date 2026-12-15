@@ -7,6 +7,14 @@ class Settings(BaseSettings):
     SUPABASE_SERVICE_ROLE_KEY: str
     SUPABASE_JWT_SECRET: str
 
+    @property
+    def normalized_supabase_url(self) -> str:
+        return self.SUPABASE_URL.strip().strip('"').strip("'").rstrip("/")
+
+    @property
+    def normalized_service_role_key(self) -> str:
+        return self.SUPABASE_SERVICE_ROLE_KEY.strip().strip('"').strip("'")
+
     # Google Gemini
     GEMINI_API_KEY: str
     GEMINI_MODEL_SYNTH: str = "gemini-1.5-flash"
