@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from typing import Optional
 from app.db import get_supabase_admin
 from app.config import settings
-from jose import jwt, JWTError
+import jwt as pyjose
 
 router = APIRouter()
 
@@ -21,9 +21,25 @@ async def verify_service_role(authorization: str | None = None) -> bool:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing authorization")
     token = authorization.split(" ")[1]
-    if token != settings.SUPABASE_SERVICE_ROLE_KEY:
-        raise HTTPException(status_code=403, detail="Invalid service role key")
-    return True
+
+    # Accept the configured secret key (legacy or sb_secret_*) directly.
+    configured = settings.normalized_service_role_key
+    if token == configured:
+        return True
+
+    # Or accept a minted service_role JWT.
+    try:
+        payload = pyjose.decode(
+            token,
+            settings.SUPABASE_JWT_SECRET.strip().strip('"').strip("'"),
+            algorithms=["HS256"],
+        )
+        if payload.get("role") == "service_role":
+            return True
+    except Exception:
+        pass
+
+    raise HTTPException(status_code=403, detail="Invalid service role key")
 
 @router.post("/jobs/poll", response_model=JobPollResponse)
 async def poll_job(
