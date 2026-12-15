@@ -54,8 +54,8 @@ async def readiness_check():
         supabase.table("documents").select("id").limit(1).execute()
         return {"status": "ready"}
     except Exception as e:
-        logger.error("readiness_check_failed", error=str(e))
-        raise HTTPException(status_code=503, detail="Service not ready")
+        logger.error("readiness_check_failed", error=str(e), error_repr=repr(e))
+        raise HTTPException(status_code=503, detail=f"Service not ready: {e}")
 
 # Import and include routers
 from app.routes import ask, jobs, documents
