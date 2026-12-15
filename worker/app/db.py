@@ -13,4 +13,11 @@ def get_supabase_admin() -> Client:
             settings.normalized_supabase_url,
             settings.normalized_service_role_key,
         )
+        import structlog as _sl
+        _sl.get_logger().info(
+            "supabase_client_initialized",
+            url=settings.normalized_supabase_url,
+            key_prefix=settings.normalized_service_role_key[:12],
+            key_len=len(settings.normalized_service_role_key),
+        )
     return _supabase_admin
